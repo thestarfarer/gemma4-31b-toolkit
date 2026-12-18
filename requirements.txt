@@ -1,0 +1,9 @@
+# Versions the trainers ran on. Install the CUDA 13.0 build of torch first.
+torch==2.13.0
+transformers==5.27.0
+peft==0.22.0
+safetensors==0.8.0
+tokenizers==0.23.3
+numpy==2.5.5
+triton==3.7.1
+flash-attn==2.8.3.post2
