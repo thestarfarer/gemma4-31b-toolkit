@@ -83,7 +83,14 @@ Measured on one H100 at batch 2, forward plus backward at sequence length 6,144:
 | Unsloth large-head attention | 96 ms | 0.12% | 0.62% | 0.62% | 0.19% |
 | `tiled.py` | 33 ms | 0.12% | 0.24% | 0.24% | 0.19% |
 
-`attention.py` is the entry point and checks the shapes it was tested on: batch 1 or 2 (only batch 2 was benchmarked), lengths divisible by 128 from 128 to 6,144, no padding or document mask. `benchmark.py` compares it with PyTorch and an independent grouped FP32 reference and runs a causality test.
+`attention.py` is the entry point and checks the shapes it was tested on: batch 1 or 2 (only batch 2 was benchmarked), lengths divisible by 128 from 128 to 6,144. It takes no attention mask. Right-padded rows are fine, because under causal attention a real token never sees a pad; packed documents are not supported. `benchmark.py` compares it with PyTorch and an independent grouped FP32 reference and runs a causality test.
+
+Limits:
+
+- Memory grows with length, because each tile of 512 queries keeps its scores in FP32. At 6,144 and batch 2 that is about 0.8 GB per tile on the forward pass and about 2.4 GB on the backward. This is not a long-context kernel, which is why lengths stop at 6,144.
+- Tested on H100 only. It is Triton and cuBLAS, so other recent GPUs should work, but none has been tried.
+- Training only: no decoding path, no KV cache.
+- The scores go through GPU memory rather than staying on chip, so the kernel uses about a quarter of the H100's BF16 peak at 6,144 (estimated from the arithmetic, not profiled). A fused kernel could be faster.
 
 ## Not yet here
 

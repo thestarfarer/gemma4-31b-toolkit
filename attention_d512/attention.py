@@ -1,4 +1,4 @@
-"""Public entry point for the tested dense causal case. No padding or document mask input."""
+"""Public entry point for the tested dense causal case. No mask input: right-padded rows are fine, packed documents are not."""
 import torch
 from tiled import forward512
 
